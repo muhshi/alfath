@@ -83,9 +83,14 @@
                             </div>
                         </a>
                         <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                            <a href="#" class="dropdown-item">Status</a>
-                            <a href="./profile.html" class="dropdown-item">Profile</a>
-                            <a href="#" class="dropdown-item">Feedback</a>
+                            <a href="{{ rtrim(config('services.sipetra.base_url', 'https://bpsdemak.com'), '/') }}/account" target="_blank" class="dropdown-item">
+                                <svg class="icon icon-1 me-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                Profil & Password (SIPETRA)
+                            </a>
+                            <a href="{{ route('sipetra.login') }}" class="dropdown-item">
+                                <svg class="icon icon-1 me-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                Sinkronkan Profil dari SIPETRA
+                            </a>
                             <div class="dropdown-divider"></div>
                             <a href="./settings.html" class="dropdown-item">Settings</a>
                             <a href="./sign-in.html" class="dropdown-item">Logout</a>

@@ -69,6 +69,8 @@ Script `deploy.sh` secara otomatis mengeksekusi:
 
 ### 2026-10-31
 
+- **Profil & Password Terpusat SIPETRA**: Menambahkan menu navigasi "Profil & Password (SIPETRA)" pada dropdown user Filament dan navbar Tabler yang langsung membuka modal pengaturan akun terpusat di `https://bpsdemak.com/account`.
+- **Sinkronisasi Profil 1-Klik**: Menambahkan opsi "Sinkronkan Profil dari SIPETRA" pada menu profil pengguna untuk menyegarkan data nama, email, NIP, jabatan, dan avatar secara instan langsung dari SIPETRA SSO.
 - **Federated Single Logout (SLO)**: Mengintegrasikan `SsoLogoutResponse` pada Filament dan `LoginController::loggedOut` untuk mengarahkan pengguna ke endpoint `/oauth/logout` SIPETRA saat keluar dari aplikasi. Sesi SIPETRA ikut diputus sehingga mencegah login otomatis tanpa kredensial.
 - **Anti Double-Click & Loading State pada Tombol SSO**: Menambahkan animasi spinner, perubahan teks menjadi "Menghubungkan ke SIPETRA...", dan disable pointer events saat tombol SSO diklik untuk mencegah submit ganda dan redirect keliru.
 

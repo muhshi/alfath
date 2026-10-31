@@ -67,6 +67,6 @@ class SsoController extends Controller
 
         Auth::login($user, true);
 
-        return redirect()->intended(route('dashboard.pengolahan'));
+        return redirect()->intended(route('dashboard.pengolahan'))->with('success', 'Profil berhasil disinkronkan dari SIPETRA.');
     }
 }
