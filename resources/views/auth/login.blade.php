@@ -66,11 +66,19 @@
             <div class="hr-text">atau</div>
             
             <div class="card-body pt-0">
-                <a href="{{ route('sipetra.login') }}" class="btn btn-outline-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2 shadow-sm">
+                <a href="{{ route('sipetra.login') }}"
+                   id="alfath-sso-btn"
+                   onclick="if(this.getAttribute('data-submitting')) return false; this.setAttribute('data-submitting', '1'); this.style.pointerEvents='none'; this.style.opacity='0.75'; document.getElementById('alfath-sso-text').innerText='Menghubungkan ke SIPETRA...'; document.getElementById('alfath-sso-spinner').style.display='inline-block';"
+                   class="btn btn-outline-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2 shadow-sm">
                     <img src="{{ file_exists(public_path('assets/logo_bps.png')) ? asset('assets/logo_bps.png') : asset('assets/logo.svg') }}" 
                          alt="Logo BPS" 
                          style="width: 20px; height: 20px; object-fit: contain;">
-                    <span class="fw-bold">Masuk dengan SIPETRA SSO</span>
+                    <span id="alfath-sso-text" class="fw-bold">Masuk dengan SIPETRA SSO</span>
+                    <svg id="alfath-sso-spinner" style="display: none; width: 16px; height: 16px; animation: spin 1s linear infinite;" viewBox="0 0 24 24" fill="none">
+                        <style>@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }</style>
+                        <circle cx="12" cy="12" r="10" stroke="#3b82f6" stroke-width="4" opacity="0.3"></circle>
+                        <path fill="#2563eb" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                    </svg>
                 </a>
                 <p class="text-center text-muted small mt-2 mb-0">
                     Login terpusat akun BPS Kabupaten Demak

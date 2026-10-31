@@ -2,9 +2,13 @@
 
 namespace App\Providers;
 
+use App\Http\Responses\SsoLogoutResponse;
+use Filament\Auth\Http\Responses\Contracts\LogoutResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Socialite\Contracts\Factory;
+use Laravel\Socialite\SocialiteServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,7 +17,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        if (interface_exists(LogoutResponse::class)) {
+            $this->app->singleton(LogoutResponse::class, SsoLogoutResponse::class);
+        }
     }
 
     /**
@@ -21,12 +27,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (class_exists(\Laravel\Socialite\SocialiteServiceProvider::class)) {
+        if (class_exists(SocialiteServiceProvider::class)) {
             try {
-                $socialite = $this->app->make(\Laravel\Socialite\Contracts\Factory::class);
+                $socialite = $this->app->make(Factory::class);
                 $socialite->extend('sipetra', function ($app) use ($socialite) {
                     $config = $app['config']['services.sipetra'] ?? [];
-                    return $socialite->buildProvider(\App\Providers\SipetraSocialiteProvider::class, $config);
+
+                    return $socialite->buildProvider(SipetraSocialiteProvider::class, $config);
                 });
             } catch (\Throwable $e) {
                 // Ignore if container is building during package discovery
@@ -34,14 +41,14 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Dynamic APP_URL matching to eliminate 401 signature mismatches
-        if (!app()->runningInConsole() && request()->header('host')) {
+        if (! app()->runningInConsole() && request()->header('host')) {
             $scheme = request()->getScheme() ?: 'http';
             $host = request()->header('host');
             config(['app.url' => "{$scheme}://{$host}"]);
         }
 
         // Detailed logging for Livewire file upload requests
-        if (!app()->runningInConsole() && (request()->is('livewire/upload-file') || request()->is('livewire/upload-file/*'))) {
+        if (! app()->runningInConsole() && (request()->is('livewire/upload-file') || request()->is('livewire/upload-file/*'))) {
             $files = request()->allFiles();
             $fileDetails = [];
             foreach ($files as $key => $fileGroup) {

@@ -67,6 +67,11 @@ Script `deploy.sh` secara otomatis mengeksekusi:
 
 ## 📜 Changelog
 
+### 2026-10-31
+
+- **Federated Single Logout (SLO)**: Mengintegrasikan `SsoLogoutResponse` pada Filament dan `LoginController::loggedOut` untuk mengarahkan pengguna ke endpoint `/oauth/logout` SIPETRA saat keluar dari aplikasi. Sesi SIPETRA ikut diputus sehingga mencegah login otomatis tanpa kredensial.
+- **Anti Double-Click & Loading State pada Tombol SSO**: Menambahkan animasi spinner, perubahan teks menjadi "Menghubungkan ke SIPETRA...", dan disable pointer events saat tombol SSO diklik untuk mencegah submit ganda dan redirect keliru.
+
 ### 2026-09-18
 
 - **Penerapan Aturan Toleransi Baseline Wilkerstat ($\ge$ 90%) pada Identifikasi SLS (< 80% Prelist)**:
