@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\ReadOnlyForViewer;
 use App\Filament\Resources\Se2026AnomaliCatatanResource\Pages;
 use App\Models\Se2026AnomaliCatatan;
 use Filament\Actions;
@@ -11,19 +12,27 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class Se2026AnomaliCatatanResource extends Resource
 {
+    use ReadOnlyForViewer;
+
     protected static ?string $model = Se2026AnomaliCatatan::class;
 
     protected static \UnitEnum|string|null $navigationGroup = 'Sensus Ekonomi 2026';
+
     protected static ?string $navigationLabel = 'Approval Anomali SLS';
+
     protected static \BackedEnum|string|null $navigationIcon = 'heroicon-o-shield-check';
 
     public static function getNavigationBadge(): ?string
     {
         $count = static::getModel()::where('status', 'pending')->count();
+
         return $count > 0 ? (string) $count : null;
     }
 
@@ -32,7 +41,7 @@ class Se2026AnomaliCatatanResource extends Resource
         return 'danger';
     }
 
-    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    public static function getEloquentQuery(): Builder
     {
         $connName = config()->has('database.connections.fasih') ? 'fasih' : null;
         $db = $connName ? DB::connection($connName) : DB::connection();
@@ -83,7 +92,8 @@ class Se2026AnomaliCatatanResource extends Resource
                 Tables\Columns\TextColumn::make('kode_kec')
                     ->label('Kecamatan')
                     ->state(function (Se2026AnomaliCatatan $record) use ($kecMap): string {
-                        $code = substr((string)$record->region_code, 0, 7);
+                        $code = substr((string) $record->region_code, 0, 7);
+
                         return $kecMap[$code] ?? "Kec. {$code}";
                     })
                     ->badge()
@@ -95,27 +105,28 @@ class Se2026AnomaliCatatanResource extends Resource
                     ->label('Satuan Lingkungan Setempat (SLS)')
                     ->html()
                     ->formatStateUsing(function (Se2026AnomaliCatatan $record): string {
-                        $namaSls = htmlspecialchars($record->nama_sls ?? 'SLS ' . $record->region_code);
+                        $namaSls = htmlspecialchars($record->nama_sls ?? 'SLS '.$record->region_code);
                         $code = htmlspecialchars($record->region_code);
+
                         return "<div class='font-bold text-gray-950 dark:text-white leading-tight mb-1'>{$namaSls}</div>"
-                             . "<span class='inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold bg-gray-100 text-gray-700 border border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 shadow-xs'>{$code}</span>";
+                             ."<span class='inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold bg-gray-100 text-gray-700 border border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 shadow-xs'>{$code}</span>";
                     })
                     ->searchable(query: function ($query, string $search) {
                         $query->where(function ($q) use ($search) {
                             $q->where('se2026_anomali_catatan.region_code', 'LIKE', "%{$search}%")
-                              ->orWhere('sipw.nama_sls', 'LIKE', "%{$search}%")
-                              ->orWhere('pk.sub_sls', 'LIKE', "%{$search}%");
+                                ->orWhere('sipw.nama_sls', 'LIKE', "%{$search}%")
+                                ->orWhere('pk.sub_sls', 'LIKE', "%{$search}%");
                         });
                     })
                     ->sortable(query: function ($query, string $direction) {
                         return $query->orderBy('nama_sls', $direction);
                     })
                     ->copyable()
-                    ->copyableState(fn(Se2026AnomaliCatatan $record): string => $record->region_code),
+                    ->copyableState(fn (Se2026AnomaliCatatan $record): string => $record->region_code),
                 Tables\Columns\TextColumn::make('nama_petugas')
                     ->label('Petugas Pengaju')
                     ->searchable()
-                    ->description(fn(Se2026AnomaliCatatan $record): ?string => $record->email_petugas),
+                    ->description(fn (Se2026AnomaliCatatan $record): ?string => $record->email_petugas),
                 Tables\Columns\TextColumn::make('catatan')
                     ->label('Catatan Klarifikasi')
                     ->wrap()
@@ -125,13 +136,13 @@ class Se2026AnomaliCatatanResource extends Resource
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status Approval')
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'approved' => 'success',
                         'pending' => 'warning',
                         'rejected' => 'danger',
                         default => 'gray',
                     })
-                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
                         'approved' => '✅ Disetujui',
                         'pending' => '⏳ Menunggu Approval',
                         'rejected' => '❌ Ditolak',
@@ -156,8 +167,8 @@ class Se2026AnomaliCatatanResource extends Resource
                     ->label('Kecamatan')
                     ->options($kecMap)
                     ->query(function ($query, array $data) {
-                        if (!empty($data['value'])) {
-                            $query->where('region_code', 'LIKE', $data['value'] . '%');
+                        if (! empty($data['value'])) {
+                            $query->where('region_code', 'LIKE', $data['value'].'%');
                         }
                     }),
                 Tables\Filters\SelectFilter::make('status')
@@ -191,8 +202,9 @@ class Se2026AnomaliCatatanResource extends Resource
                         ]);
 
                         try {
-                            \Illuminate\Support\Facades\Cache::store('file')->increment('se2026_dash_version');
-                        } catch (\Throwable $e) {}
+                            Cache::store('file')->increment('se2026_dash_version');
+                        } catch (\Throwable $e) {
+                        }
 
                         Notification::make()
                             ->title('Catatan Anomali Disetujui')
@@ -200,7 +212,7 @@ class Se2026AnomaliCatatanResource extends Resource
                             ->success()
                             ->send();
                     })
-                    ->visible(fn(Se2026AnomaliCatatan $record): bool => $record->status !== 'approved'),
+                    ->visible(fn (Se2026AnomaliCatatan $record): bool => $record->status !== 'approved' && ! static::isViewerUser()),
 
                 Actions\Action::make('reject')
                     ->label('Tolak')
@@ -224,8 +236,9 @@ class Se2026AnomaliCatatanResource extends Resource
                         ]);
 
                         try {
-                            \Illuminate\Support\Facades\Cache::store('file')->increment('se2026_dash_version');
-                        } catch (\Throwable $e) {}
+                            Cache::store('file')->increment('se2026_dash_version');
+                        } catch (\Throwable $e) {
+                        }
 
                         Notification::make()
                             ->title('Catatan Anomali Ditolak')
@@ -233,13 +246,14 @@ class Se2026AnomaliCatatanResource extends Resource
                             ->danger()
                             ->send();
                     })
-                    ->visible(fn(Se2026AnomaliCatatan $record): bool => $record->status !== 'rejected'),
+                    ->visible(fn (Se2026AnomaliCatatan $record): bool => $record->status !== 'rejected' && ! static::isViewerUser()),
 
                 Actions\DeleteAction::make()
                     ->after(function () {
                         try {
-                            \Illuminate\Support\Facades\Cache::store('file')->increment('se2026_dash_version');
-                        } catch (\Throwable $e) {}
+                            Cache::store('file')->increment('se2026_dash_version');
+                        } catch (\Throwable $e) {
+                        }
                     }),
             ])
             ->bulkActions([
@@ -248,6 +262,7 @@ class Se2026AnomaliCatatanResource extends Resource
                         ->label('Approve Terpilih')
                         ->icon('heroicon-o-check-badge')
                         ->color('success')
+                        ->visible(fn (): bool => ! static::isViewerUser())
                         ->requiresConfirmation()
                         ->modalHeading('Persetujuan Massal Catatan Anomali SLS')
                         ->modalDescription('Apakah Anda yakin ingin menyetujui seluruh catatan anomali SLS yang dipilih?')
@@ -256,7 +271,7 @@ class Se2026AnomaliCatatanResource extends Resource
                                 ->label('Catatan Admin (Opsional untuk semua)')
                                 ->placeholder('Misal: Disetujui secara massal.'),
                         ])
-                        ->action(function (\Illuminate\Database\Eloquent\Collection $records, array $data): void {
+                        ->action(function (Collection $records, array $data): void {
                             $user = auth()->user();
                             $name = $user ? $user->name : 'Admin';
                             $count = 0;
@@ -266,7 +281,7 @@ class Se2026AnomaliCatatanResource extends Resource
                                     'approved_at' => now(),
                                     'approved_by' => $name,
                                 ];
-                                if (!empty($data['catatan_admin_bulk'])) {
+                                if (! empty($data['catatan_admin_bulk'])) {
                                     $updateData['catatan_admin'] = $data['catatan_admin_bulk'];
                                 }
                                 $record->update($updateData);
@@ -274,8 +289,9 @@ class Se2026AnomaliCatatanResource extends Resource
                             }
 
                             try {
-                                \Illuminate\Support\Facades\Cache::store('file')->increment('se2026_dash_version');
-                            } catch (\Throwable $e) {}
+                                Cache::store('file')->increment('se2026_dash_version');
+                            } catch (\Throwable $e) {
+                            }
 
                             Notification::make()
                                 ->title('Catatan Berhasil Disetujui')
@@ -287,8 +303,9 @@ class Se2026AnomaliCatatanResource extends Resource
                     Actions\DeleteBulkAction::make()
                         ->after(function () {
                             try {
-                                \Illuminate\Support\Facades\Cache::store('file')->increment('se2026_dash_version');
-                            } catch (\Throwable $e) {}
+                                Cache::store('file')->increment('se2026_dash_version');
+                            } catch (\Throwable $e) {
+                            }
                         }),
                 ]),
             ]);

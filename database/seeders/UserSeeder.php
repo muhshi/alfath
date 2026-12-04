@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
@@ -12,13 +12,27 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (app()->environment(['local', 'testing'])) {
+            User::updateOrCreate(
+                ['email' => 'admin@gmail.com'],
+                [
+                    'name' => 'Viewer Admin',
+                    'password' => bcrypt('admin'),
+                    'role' => 'viewer',
+                ]
+            );
+        } else {
+            $legacyAdmin = User::where('email', 'admin@gmail.com')->first();
+            if ($legacyAdmin) {
+                $legacyAdmin->forceFill(['role' => 'viewer'])->save();
+            }
+        }
 
-        // Example of creating a user
-        \App\Models\User::create([
-            'name' => 'Admin',
-            'email' => 'admin@gmail.com',
-            'password' => bcrypt('admin'),
-        ]);
+        foreach (['abdul.muhshi@bps.go.id', 'muammal.adib@bps.go.id'] as $superAdminEmail) {
+            $user = User::where('email', $superAdminEmail)->first();
+            if ($user) {
+                $user->forceFill(['role' => 'super_admin'])->save();
+            }
+        }
     }
 }

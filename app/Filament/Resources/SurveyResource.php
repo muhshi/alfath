@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\ReadOnlyForViewer;
 use App\Filament\Resources\SurveyResource\Pages;
 use App\Models\Survey;
 use Filament\Actions;
@@ -14,9 +15,12 @@ use Filament\Tables\Table;
 
 class SurveyResource extends Resource
 {
+    use ReadOnlyForViewer;
+
     protected static ?string $model = Survey::class;
 
     protected static ?string $navigationLabel = 'Survei';
+
     protected static \BackedEnum|string|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
     public static function form(Schema $schema): Schema

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\ReadOnlyForViewer;
 use App\Filament\Resources\TeamResource\Pages;
 use App\Models\Team;
 use Filament\Actions;
@@ -14,10 +15,14 @@ use Filament\Tables\Table;
 
 class TeamResource extends Resource
 {
+    use ReadOnlyForViewer;
+
     protected static ?string $model = Team::class;
 
     protected static \UnitEnum|string|null $navigationGroup = 'Pengaturan';
+
     protected static ?string $navigationLabel = 'Tim';
+
     protected static \BackedEnum|string|null $navigationIcon = 'heroicon-o-user-group';
 
     public static function form(Schema $schema): Schema

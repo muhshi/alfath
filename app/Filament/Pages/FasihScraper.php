@@ -3,13 +3,13 @@
 namespace App\Filament\Pages;
 
 use App\Models\UsahaPerusahaan;
+use Filament\Actions;
+use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Tables;
-use Filament\Tables\Table;
-use Filament\Forms;
-use Filament\Actions;
-use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 
@@ -75,6 +75,7 @@ class FasihScraper extends Page implements Tables\Contracts\HasTable
                 ->label('Upload Excel Data SE2026')
                 ->icon('heroicon-o-document-arrow-up')
                 ->color('success')
+                ->visible(fn (): bool => ! (auth()->user()?->isViewer() ?? false))
                 ->form([
                     Forms\Components\Select::make('jenis_import')
                         ->label('Jenis File Excel')
@@ -114,12 +115,13 @@ class FasihScraper extends Page implements Tables\Contracts\HasTable
                     $fullPath = Storage::disk('local')->path($relativeFilePath);
                     $jenisImport = $data['jenis_import'] ?? 'usaha';
 
-                    if (!file_exists($fullPath)) {
+                    if (! file_exists($fullPath)) {
                         Notification::make()
                             ->title('Gagal')
                             ->body("File Excel tidak ditemukan pada server di: {$fullPath}")
                             ->danger()
                             ->send();
+
                         return;
                     }
 

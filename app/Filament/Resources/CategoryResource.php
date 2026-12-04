@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\ReadOnlyForViewer;
 use App\Filament\Resources\CategoryResource\Pages;
 use App\Models\Category;
 use Filament\Actions;
@@ -14,10 +15,14 @@ use Filament\Tables\Table;
 
 class CategoryResource extends Resource
 {
+    use ReadOnlyForViewer;
+
     protected static ?string $model = Category::class;
 
     protected static \UnitEnum|string|null $navigationGroup = 'Pengaturan';
+
     protected static ?string $navigationLabel = 'Kategori';
+
     protected static \BackedEnum|string|null $navigationIcon = 'heroicon-o-inbox-stack';
 
     public static function form(Schema $schema): Schema
